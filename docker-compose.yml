@@ -19,6 +19,14 @@ services:
       STORE_MODEL_IN_DB: "True" # allows adding models to proxy via UI
     env_file:
       - .env # Load local .env file
+    volumes:
+      - ./local_implementations/config.yaml:/app/config.yaml:ro
+      - ./local_implementations:/app/local_implementations
+    command:
+      - "--port"
+      - "4000"
+      - "--config"
+      - "/app/config.yaml"
     depends_on:
       - db  # Indicates that this service depends on the 'db' service, ensuring 'db' starts first
     healthcheck:  # Defines the health check configuration for the container
@@ -55,6 +63,8 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
+    depends_on:
+      - litellm
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
